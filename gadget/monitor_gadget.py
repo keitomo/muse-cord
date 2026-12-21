@@ -15,13 +15,13 @@ Env:
                             separated (e.g. "111:owner,222:family")
   MUSE_CORD_CHANNEL_LABELS  optional channel_id:label overrides
   MUSE_CORD_GUILD_LABELS    optional guild_id:label overrides
-  MUSE_CORD_SEND_AUTHOR_IDS  set to 1 to include author user ids in the
-                            judgment log (stable identity even if a
-                            username changes; default off)
+  MUSE_CORD_SEND_AUTHOR_IDS  author user ids in the judgment log
+                            (default on; set 0 to hide)
 
 What flows into the judgment side chat: message id (needed to
 reply/react), server name, channel name, author username, a bot
-flag, and the message text. No user/channel/guild ids.
+flag, author user id, and the message text. No channel/guild ids
+in the log lines (tools resolve those).
 Set the *_LABELS overrides if you want names replaced with labels
 before they reach the judgment chat.
 
@@ -101,7 +101,9 @@ def channel_label(monitor, channel_id) -> str:
     return _channel_names[channel_id]
 
 
-SEND_AUTHOR_IDS = os.environ.get("MUSE_CORD_SEND_AUTHOR_IDS") == "1"
+# Author ids are on by default: mentions need the numeric id, and
+# usernames differ from display names. Set to 0 to hide them.
+SEND_AUTHOR_IDS = os.environ.get("MUSE_CORD_SEND_AUTHOR_IDS", "1") != "0"
 
 
 def author_label(message) -> str:
