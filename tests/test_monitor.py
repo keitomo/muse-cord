@@ -10,7 +10,7 @@ def make(tmp):
     m.DATA = tmp
     m.QUEUE = tmp / "queue.json"
     m.OUTBOX = tmp / "outbox.json"
-    m.WAKE_WORDS = ["むぎ"]
+    m.WAKE_WORDS = ["hey"]
     mon = m.Monitor("test-token")
     mon.self_id = "999"
     return mon
@@ -24,7 +24,7 @@ def msg(mid, content, bot=False, mentions=()):
 
 def test_mention_flushes_immediately(tmp_path):
     mon = make(tmp_path)
-    mon.on_message(msg("10", "むぎ、いる？"))
+    mon.on_message(msg("10", "hey、いる？"))
     queue = json.loads(m.QUEUE.read_text())
     assert len(queue) == 1 and queue[0]["messages"][0]["id"] == "10"
 
@@ -40,14 +40,14 @@ def test_plain_message_waits_for_batch(tmp_path):
 def test_bot_only_loop_guard(tmp_path):
     mon = make(tmp_path)
     for i in range(5):
-        mon.on_message(msg(str(i), "むぎ", bot=True))
+        mon.on_message(msg(str(i), "hey", bot=True))
     queue = json.loads(m.QUEUE.read_text())
     assert len(queue) == 2  # third bot message onwards is not queued
 
 
 def test_outbox_validation(tmp_path):
     mon = make(tmp_path)
-    mon.on_message(msg("10", "むぎ"))
+    mon.on_message(msg("10", "hey"))
     sent = []
     mon.rest = lambda method, path, body=None: sent.append((method, path, body))
     # reply to a message outside the item must not thread; unknown item dropped

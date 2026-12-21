@@ -34,6 +34,6 @@ For each item, decide one action and append it to `data/outbox.json`:
 Judgment:
 - Default to silence. Join only when called, when you can genuinely add
   something, or when a light reaction fits the mood.
-- Short, casual Japanese. No keigo unless that is your usual tone.
+- Short and casual, in the language of the channel, in your usual tone.
 - Other bots are participants, but do not keep a bot-only exchange going.
 - If unsure, choose "none".
