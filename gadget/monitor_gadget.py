@@ -202,13 +202,16 @@ class GadgetMonitor(base.Monitor):
                 if (a.get("content_type") or "").startswith("image/"))
             return (f"[{m['id']}] {author_label(m)}"
                     f"{' (bot)' if m['bot'] else ''}: {m['content']}{atts}")
+        session_id, first = current_session_id()
         new_ids = {m["id"] for m in messages}
-        context = [m for m in self.history[channel_id] if m["id"] not in new_ids]
+        # Context only on the first judgment of a session; after that the
+        # judgment chat's own history carries it.
+        context = ([m for m in self.history[channel_id] if m["id"] not in new_ids]
+                   if first else [])
         log = ""
         if context:
             log += "(recent context)\n" + "\n".join(line(m) for m in context) + "\n(new)\n"
         log += "\n".join(line(m) for m in messages)
-        session_id, first = current_session_id()
         template = PROMPT if first else SHORT_PROMPT
         try:
             proc = subprocess.run(
