@@ -241,7 +241,7 @@ class GadgetMonitor(base.Monitor):
             proc = subprocess.run(
                 [MUSEGADGET, "send-user-msg", "--session-id", session_id,
                  "--wait", WAIT_SECONDS, template.format(persona=(PERSONA + "\n") if PERSONA and template is PROMPT else "", guild=guild_label(self, messages[-1].get("guild_id")),
-                              channel=channel_label(self, channel_id),
+                              channel=f"{channel_label(self, channel_id)} (channel_id {channel_id})",
                               messages=log)],
                 capture_output=True, text=True, timeout=int(WAIT_SECONDS) + 30)
             decision = parse_decision(proc.stdout)
