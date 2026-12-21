@@ -1,7 +1,7 @@
 {
   "description": "Post a message to a Discord channel the bot can see.",
   "exec": [
-    "python3",
+    "/usr/local/bin/python3",
     "/app/discord_tool.py",
     "post"
   ],

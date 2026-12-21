@@ -1,7 +1,7 @@
 {
   "description": "Read recent messages in a Discord channel.",
   "exec": [
-    "python3",
+    "/usr/local/bin/python3",
     "/app/discord_tool.py",
     "recent"
   ],

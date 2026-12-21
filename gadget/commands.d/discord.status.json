@@ -1,7 +1,7 @@
 {
   "description": "Set the bot's status text. Empty text clears it.",
   "exec": [
-    "python3",
+    "/usr/local/bin/python3",
     "/app/discord_tool.py",
     "status"
   ],

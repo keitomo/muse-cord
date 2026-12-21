@@ -1,7 +1,7 @@
 {
   "description": "List members of a Discord server.",
   "exec": [
-    "python3",
+    "/usr/local/bin/python3",
     "/app/discord_tool.py",
     "members"
   ],

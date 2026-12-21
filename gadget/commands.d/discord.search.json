@@ -1,7 +1,7 @@
 {
   "description": "Search messages in a Discord server by keyword.",
   "exec": [
-    "python3",
+    "/usr/local/bin/python3",
     "/app/discord_tool.py",
     "search"
   ],
