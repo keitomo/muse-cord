@@ -16,6 +16,7 @@ import asyncio
 import json
 import os
 import re
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -57,7 +58,7 @@ def load_token() -> str:
 
 def atomic_write(path: Path, obj) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
     tmp.write_text(json.dumps(obj, ensure_ascii=False))
     tmp.replace(path)
 
@@ -171,7 +172,13 @@ class Monitor:
                 return None
             raise
 
+    _outbox_lock = threading.Lock()
+
     def execute_outbox(self) -> None:
+        with self._outbox_lock:
+            self._execute_outbox_locked()
+
+    def _execute_outbox_locked(self) -> None:
         outbox = read_json(OUTBOX, [])
         if not outbox:
             return

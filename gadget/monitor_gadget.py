@@ -47,6 +47,7 @@ INITIAL_SESSION_ID = os.environ["MUSE_SESSION_ID"]
 ROTATE_DAYS = float(os.environ.get("MUSE_SESSION_ROTATE_DAYS", "7"))
 ROTATE_MESSAGES = int(os.environ.get("MUSE_SESSION_ROTATE_MESSAGES", "200"))
 _session_lock = threading.Lock()
+_outbox_lock = threading.Lock()
 
 AUTHOR_LABELS = {}
 for _pair in os.environ.get("MUSE_CORD_AUTHOR_LABELS", "").split(","):
@@ -131,7 +132,7 @@ def current_session_id() -> str:
         state["count"] += 1
         base.DATA.mkdir(parents=True, exist_ok=True)
         base.atomic_write(path, state)
-        return state["id"]
+        return state["id"], state["count"] == 1
 MUSEGADGET = os.environ.get("MUSEGADGET", "musegadget")
 WAIT_SECONDS = os.environ.get("MUSE_WAIT_SECONDS", "180")
 
@@ -158,6 +159,12 @@ PROMPT = """[Discord外部ログ]
 ログ:
 {messages}
 """
+
+# After the first judgment in a session, the full instructions are already
+# in that chat's context, so send only the log.
+SHORT_PROMPT = """[Discord外部ログ] {guild} / {channel}
+{messages}
+JSONだけ返して。"""
 
 
 def parse_decision(text: str) -> dict:
@@ -186,10 +193,12 @@ class GadgetMonitor(base.Monitor):
             f"[{m['id']}] {author_label(m)}"
             f"{' (bot)' if m['bot'] else ''}: {m['content']}"
             for m in messages)
+        session_id, first = current_session_id()
+        template = PROMPT if first else SHORT_PROMPT
         try:
             proc = subprocess.run(
-                [MUSEGADGET, "send-user-msg", "--session-id", current_session_id(),
-                 "--wait", WAIT_SECONDS, PROMPT.format(guild=guild_label(self, messages[-1].get("guild_id")),
+                [MUSEGADGET, "send-user-msg", "--session-id", session_id,
+                 "--wait", WAIT_SECONDS, template.format(guild=guild_label(self, messages[-1].get("guild_id")),
                               channel=channel_label(self, channel_id),
                               messages=log)],
                 capture_output=True, text=True, timeout=int(WAIT_SECONDS) + 30)
@@ -198,10 +207,11 @@ class GadgetMonitor(base.Monitor):
             print(f"[muse-cord-gadget] judge failed for {item_id}: {exc}")
             decision = {"action": "none"}
         decision["item"] = item_id
-        outbox = base.read_json(base.OUTBOX, [])
-        outbox.append(decision)
-        base.atomic_write(base.OUTBOX, outbox)
-        self.execute_outbox()
+        with _outbox_lock:
+            outbox = base.read_json(base.OUTBOX, [])
+            outbox.append(decision)
+            base.atomic_write(base.OUTBOX, outbox)
+            self.execute_outbox()
 
 
 if __name__ == "__main__":
