@@ -111,7 +111,7 @@ Discord監視役を移す前に、コンテナのmusegadgetだけで
 Museに届くか確認する。
 
 1. 状態フォルダの場所を `.env` に書く
-   （例: `MUSEGADGET_STATE_DIR=./person-a/musegadget-state`）
+   （例: `MUSE_CORD_STATE_DIR=./person-a/musegadget-state`）
 2. ビルドして、musegadgetだけ起動する
 
 ```powershell
