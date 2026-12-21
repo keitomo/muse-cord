@@ -106,9 +106,26 @@ def channel_label(monitor, channel_id) -> str:
 SEND_AUTHOR_IDS = os.environ.get("MUSE_CORD_SEND_AUTHOR_IDS", "1") != "0"
 
 
+
+def load_users():
+    """data/users.json: {"<user_id>": {"label": "...", "mention": true}}
+
+    Labels replace usernames in the judgment log; mention=true allows
+    actually pinging that user. Env vars remain as a fallback.
+    """
+    try:
+        with open("/app/data/users.json") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
 def author_label(message) -> str:
     author_id = str(message.get("author_id") or "")
-    if author_id in AUTHOR_LABELS:
+    users = load_users()
+    if author_id in users and users[author_id].get("label"):
+        label = users[author_id]["label"]
+    elif author_id in AUTHOR_LABELS:
         label = AUTHOR_LABELS[author_id]
     else:
         label = message.get("author") or "?"

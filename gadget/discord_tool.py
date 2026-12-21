@@ -23,6 +23,12 @@ MAX_CHARS = int(os.environ.get("MUSE_CORD_MAX_REPLY_CHARS", "500"))
 MENTION_ALLOW = {x.strip() for x in
                  os.environ.get("MUSE_CORD_MENTION_ALLOW_IDS", "").split(",")
                  if x.strip()}
+try:
+    with open("/app/data/users.json") as _f:
+        MENTION_ALLOW |= {uid for uid, u in json.load(_f).items()
+                          if u.get("mention")}
+except (OSError, ValueError):
+    pass
 API = "https://discord.com/api/v10"
 
 
