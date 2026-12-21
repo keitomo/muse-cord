@@ -1,0 +1,15 @@
+{
+  "description": "List members of a Discord server.",
+  "exec": [
+    "python3",
+    "/app/discord_tool.py",
+    "members"
+  ],
+  "timeout_ms": 30000,
+  "required": {
+    "guild_id": {
+      "type": "string",
+      "description": "Server (guild) id."
+    }
+  }
+}

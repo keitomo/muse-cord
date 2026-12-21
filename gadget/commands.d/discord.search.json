@@ -1,0 +1,19 @@
+{
+  "description": "Search messages in a Discord server by keyword.",
+  "exec": [
+    "python3",
+    "/app/discord_tool.py",
+    "search"
+  ],
+  "timeout_ms": 30000,
+  "required": {
+    "guild_id": {
+      "type": "string",
+      "description": "Server (guild) id."
+    },
+    "query": {
+      "type": "string",
+      "description": "Keyword to search for."
+    }
+  }
+}

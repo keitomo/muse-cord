@@ -1,0 +1,21 @@
+{
+  "description": "Read recent messages in a Discord channel.",
+  "exec": [
+    "python3",
+    "/app/discord_tool.py",
+    "recent"
+  ],
+  "timeout_ms": 30000,
+  "required": {
+    "channel_id": {
+      "type": "string",
+      "description": "Channel id."
+    }
+  },
+  "optional": {
+    "limit": {
+      "type": "integer",
+      "description": "How many, max 50. Default 20."
+    }
+  }
+}

@@ -13,6 +13,9 @@ RUN apt-get update \
 COPY monitor.py .
 COPY gadget/monitor_gadget.py .
 COPY gadget/entrypoint.sh .
+COPY gadget/discord_tool.py .
+COPY gadget/commands.d /etc/musegadget/commands.d
+RUN chmod 755 /etc/musegadget/commands.d && chmod 644 /etc/musegadget/commands.d/*.json
 # Strip CR in case the checkout came from Windows with CRLF line endings.
 RUN sed -i 's/\r$//' entrypoint.sh && chmod +x entrypoint.sh
 

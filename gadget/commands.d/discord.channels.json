@@ -1,0 +1,9 @@
+{
+  "description": "List Discord servers and channels the bot can see.",
+  "exec": [
+    "python3",
+    "/app/discord_tool.py",
+    "channels"
+  ],
+  "timeout_ms": 30000
+}

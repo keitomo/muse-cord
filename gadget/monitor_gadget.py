@@ -171,7 +171,7 @@ Log:
 # in that chat's context, so send only the log.
 SHORT_PROMPT = """[Discord external log] {guild} / {channel}
 {messages}
-Reply with JSON only."""
+Act via the discord.* tools, then reply: done or none."""
 
 
 def parse_decision(text: str) -> dict:

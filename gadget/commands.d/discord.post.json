@@ -1,0 +1,25 @@
+{
+  "description": "Post a message to a Discord channel the bot can see.",
+  "exec": [
+    "python3",
+    "/app/discord_tool.py",
+    "post"
+  ],
+  "timeout_ms": 30000,
+  "required": {
+    "channel_id": {
+      "type": "string",
+      "description": "Channel id."
+    },
+    "text": {
+      "type": "string",
+      "description": "Message text. Use <@user_id> to mention."
+    }
+  },
+  "optional": {
+    "reply_to": {
+      "type": "string",
+      "description": "Message id to reply to."
+    }
+  }
+}

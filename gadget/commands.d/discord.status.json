@@ -1,0 +1,15 @@
+{
+  "description": "Set the bot's status text. Empty text clears it.",
+  "exec": [
+    "python3",
+    "/app/discord_tool.py",
+    "status"
+  ],
+  "timeout_ms": 30000,
+  "optional": {
+    "text": {
+      "type": "string",
+      "description": "Status text, max 64 chars."
+    }
+  }
+}

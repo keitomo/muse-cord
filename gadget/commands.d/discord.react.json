@@ -1,0 +1,23 @@
+{
+  "description": "Add a reaction to a Discord message.",
+  "exec": [
+    "python3",
+    "/app/discord_tool.py",
+    "react"
+  ],
+  "timeout_ms": 30000,
+  "required": {
+    "channel_id": {
+      "type": "string",
+      "description": "Channel id."
+    },
+    "message_id": {
+      "type": "string",
+      "description": "Message id."
+    },
+    "emoji": {
+      "type": "string",
+      "description": "Emoji, e.g. 👍"
+    }
+  }
+}

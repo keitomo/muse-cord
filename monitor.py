@@ -304,7 +304,7 @@ class Monitor:
                 backoff = min(backoff * 2, 60)
 
     async def session(self, ws):
-        heartbeat_task = None
+        heartbeat_task = presence_task = None
         async for raw in ws:
             payload = json.loads(raw)
             op, data = payload.get("op"), payload.get("d")
@@ -313,6 +313,7 @@ class Monitor:
             if op == 10:  # Hello
                 interval = data["heartbeat_interval"] / 1000
                 heartbeat_task = asyncio.create_task(self.heartbeat(ws, interval))
+                presence_task = asyncio.create_task(self.presence_watcher(ws))
                 if self.session_id:
                     await ws.send(json.dumps({"op": 6, "d": {
                         "token": self.token, "session_id": self.session_id, "seq": self.seq}}))
@@ -340,8 +341,27 @@ class Monitor:
                 break
             elif op == 1:  # Heartbeat request
                 await ws.send(json.dumps({"op": 1, "d": self.seq}))
-        if heartbeat_task:
-            heartbeat_task.cancel()
+        for task in (heartbeat_task, presence_task):
+            if task:
+                task.cancel()
+
+    async def presence_watcher(self, ws):
+        """Apply status text left by the discord.status tool."""
+        last = None
+        while True:
+            await asyncio.sleep(10)
+            try:
+                text = (DATA / "status.txt").read_text().strip()[:64]
+            except OSError:
+                continue
+            if text == last:
+                continue
+            last = text
+            activities = ([{"name": text, "type": 4, "state": text}]
+                          if text else [])
+            await ws.send(json.dumps({"op": 3, "d": {
+                "since": None, "activities": activities,
+                "status": "online", "afk": False}}))
 
     async def heartbeat(self, ws, interval):
         while True:
