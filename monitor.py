@@ -39,6 +39,8 @@ BATCH_SECONDS = float(os.environ.get("MUSE_CORD_BATCH_SECONDS", "30"))
 WAKE_WORDS = [w for w in os.environ.get("MUSE_CORD_WAKE_WORDS", "").split(",") if w]
 MAX_REPLY_CHARS = int(os.environ.get("MUSE_CORD_MAX_REPLY_CHARS", "1000"))
 BOT_ONLY_LIMIT = int(os.environ.get("MUSE_CORD_BOT_ONLY_LIMIT", "2"))  # stop queueing after this many bot messages in a row
+# User ids the bot may actually ping with <@id> in replies. Empty = no pings.
+MENTION_ALLOW_IDS = {x.strip() for x in os.environ.get("MUSE_CORD_MENTION_ALLOW_IDS", "").split(",") if x.strip()}
 
 
 def load_token() -> str:
@@ -219,7 +221,9 @@ class Monitor:
                     text = str(action.get("text", ""))[:MAX_REPLY_CHARS].strip()
                     if not text or self.token in text:
                         raise ValueError("empty or secret-bearing reply")
-                    body = {"content": text, "allowed_mentions": {"parse": []}}
+                    pinged = [uid for uid in re.findall(r"<@!?(\d+)>", text) if uid in MENTION_ALLOW_IDS]
+                    body = {"content": text,
+                            "allowed_mentions": {"parse": [], "users": pinged}}
                     reply_to = action.get("reply_to")
                     valid_ids = {m["id"] for m in item["messages"]}
                     if reply_to in valid_ids:
