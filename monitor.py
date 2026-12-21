@@ -32,7 +32,8 @@ STATE = DATA / "state.json"
 GATEWAY = "wss://gateway.discord.gg/?v=10&encoding=json"
 API = "https://discord.com/api/v10"
 # GUILDS | GUILD_MESSAGES | MESSAGE_CONTENT (privileged; toggle in dev portal)
-INTENTS = (1 << 0) | (1 << 9) | (1 << 15)
+# GUILDS | GUILD_MESSAGES | GUILD_MESSAGE_REACTIONS | MESSAGE_CONTENT
+INTENTS = (1 << 0) | (1 << 9) | (1 << 10) | (1 << 15)
 
 BATCH_SECONDS = float(os.environ.get("MUSE_CORD_BATCH_SECONDS", "30"))
 WAKE_WORDS = [w for w in os.environ.get("MUSE_CORD_WAKE_WORDS", "").split(",") if w]
@@ -131,6 +132,28 @@ class Monitor:
             self.flush(channel_id, urgent=True)
         else:
             self.flush_at.setdefault(channel_id, time.time() + BATCH_SECONDS)
+
+    def on_reaction(self, data: dict) -> None:
+        user_id = str(data.get("user_id") or "")
+        if user_id == self.self_id:
+            return
+        channel_id = data["channel_id"]
+        emoji = (data.get("emoji") or {}).get("name") or "?"
+        member = data.get("member") or {}
+        author = (member.get("user") or {}).get("username") or user_id
+        entry = {
+            "id": data["message_id"],
+            "channel_id": channel_id,
+            "guild_id": data.get("guild_id"),
+            "author": author,
+            "author_id": user_id,
+            "bot": bool((member.get("user") or {}).get("bot")),
+            "content": f"[reaction] {emoji} on message {data['message_id']}",
+            "attachments": [],
+            "ts": None,
+        }
+        self.pending[channel_id].append(entry)
+        self.flush_at.setdefault(channel_id, time.time() + BATCH_SECONDS)
 
     def flush(self, channel_id: str, urgent: bool = False) -> None:
         messages = self.pending.pop(channel_id, [])
@@ -303,6 +326,8 @@ class Monitor:
                     print(f"[muse-cord] ready as {data['user']['username']} ({self.self_id})")
                 elif event == "MESSAGE_CREATE":
                     self.on_message(data)
+                elif event == "MESSAGE_REACTION_ADD":
+                    self.on_reaction(data)
             elif op == 7:  # Reconnect
                 break
             elif op == 9:  # Invalid session
