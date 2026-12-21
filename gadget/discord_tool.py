@@ -19,6 +19,11 @@ import urllib.parse
 import urllib.request
 
 TOKEN = os.environ.get("MUSE_CORD_BOT_TOKEN", "")
+if not TOKEN:
+    try:
+        TOKEN = open("/app/data/bot_token").read().strip()
+    except OSError:
+        pass
 MAX_CHARS = int(os.environ.get("MUSE_CORD_MAX_REPLY_CHARS", "500"))
 MENTION_ALLOW = {x.strip() for x in
                  os.environ.get("MUSE_CORD_MENTION_ALLOW_IDS", "").split(",")

@@ -3,6 +3,12 @@
 # If either exits, stop the container so Docker restarts it cleanly.
 set -u
 
+# Custom commands run with a scrubbed environment, so hand the bot
+# token over as a file the tool script reads. data/ is a local volume.
+mkdir -p /app/data
+printf %s "$MUSE_CORD_BOT_TOKEN" > /app/data/bot_token
+chmod 600 /app/data/bot_token
+
 musegadget run --run-as root &
 gadget_pid=$!
 
