@@ -1,0 +1,25 @@
+{
+  "description": "Remember how to call a Discord user (label) and whether they may be pinged. Use when someone tells you their preferred name or sub-account.",
+  "exec": [
+    "python3",
+    "/app/discord_tool.py",
+    "user_set"
+  ],
+  "timeout_ms": 30000,
+  "required": {
+    "user_id": {
+      "type": "string",
+      "description": "Numeric Discord user id."
+    }
+  },
+  "optional": {
+    "label": {
+      "type": "string",
+      "description": "How to call them."
+    },
+    "mention": {
+      "type": "boolean",
+      "description": "Allow pinging them."
+    }
+  }
+}

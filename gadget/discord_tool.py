@@ -137,6 +137,33 @@ def main():
             f.write(text)
         print(json.dumps({"status": text}))
 
+    elif cmd == "user_set":
+        # Register how to call someone, and whether they may be pinged.
+        # Only label/mention, only for a numeric user id, always logged.
+        uid = str(p["user_id"])
+        if not uid.isdigit():
+            raise ValueError("user_id must be numeric")
+        path = "/app/data/users.json"
+        try:
+            users = json.load(open(path))
+        except (OSError, ValueError):
+            users = {}
+        entry = users.get(uid, {})
+        if "label" in p:
+            entry["label"] = str(p["label"])[:64]
+        if "mention" in p:
+            entry["mention"] = bool(p["mention"])
+        users[uid] = entry
+        os.makedirs("/app/data", exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(users, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, path)
+        with open("/app/data/users.log", "a") as f:
+            f.write(json.dumps({"user_id": uid, **entry},
+                               ensure_ascii=False) + "\n")
+        print(json.dumps({"saved": uid, **entry}, ensure_ascii=False))
+
     else:
         raise ValueError(f"unknown command {cmd}")
 
