@@ -10,6 +10,7 @@ def make(tmp):
     m.DATA = tmp
     m.QUEUE = tmp / "queue.json"
     m.OUTBOX = tmp / "outbox.json"
+    m.WAKE_WORDS = ["むぎ"]
     mon = m.Monitor("test-token")
     mon.self_id = "999"
     return mon

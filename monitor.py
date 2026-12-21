@@ -35,7 +35,7 @@ API = "https://discord.com/api/v10"
 INTENTS = (1 << 0) | (1 << 9) | (1 << 15)
 
 BATCH_SECONDS = float(os.environ.get("MUSE_CORD_BATCH_SECONDS", "30"))
-WAKE_WORDS = [w for w in os.environ.get("MUSE_CORD_WAKE_WORDS", "むぎ").split(",") if w]
+WAKE_WORDS = [w for w in os.environ.get("MUSE_CORD_WAKE_WORDS", "").split(",") if w]
 MAX_REPLY_CHARS = 1000
 BOT_ONLY_LIMIT = 2  # stop queueing after this many bot messages in a row
 
