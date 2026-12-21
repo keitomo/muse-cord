@@ -13,7 +13,8 @@ RUN apt-get update \
 COPY monitor.py .
 COPY gadget/monitor_gadget.py .
 COPY gadget/entrypoint.sh .
-RUN chmod +x entrypoint.sh
+# Strip CR in case the checkout came from Windows with CRLF line endings.
+RUN sed -i 's/\r$//' entrypoint.sh && chmod +x entrypoint.sh
 
 # Paired state (from SETUP-WSL.md) is mounted at /var/lib/musegadget.
 # No Bluetooth in the container: pairing happens outside, state is a file.
