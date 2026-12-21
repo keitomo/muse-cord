@@ -1,0 +1,15 @@
+services:
+  muse-cord:
+    build:
+      context: ..
+      dockerfile: gadget/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      # Paired state folder from SETUP-WSL.md. Keep one folder per person,
+      # e.g. set MUSEGADGET_STATE_DIR=./person-a/musegadget-state in .env
+      # (relative to this compose file). This folder is a key: do not share
+      # it, sync it to cloud storage, or commit it to git.
+      - ${MUSEGADGET_STATE_DIR:-./musegadget-state}:/var/lib/musegadget
+    # No published ports. Outbound only (Discord gateway + Muse relay).

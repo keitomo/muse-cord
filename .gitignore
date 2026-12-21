@@ -1,0 +1,6 @@
+# Secrets and runtime state must never be committed or distributed.
+bot_token
+.env
+data/
+__pycache__/
+*.pyc
