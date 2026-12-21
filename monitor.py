@@ -37,6 +37,10 @@ INTENTS = (1 << 0) | (1 << 9) | (1 << 10) | (1 << 15)
 
 BATCH_SECONDS = float(os.environ.get("MUSE_CORD_BATCH_SECONDS", "30"))
 WAKE_WORDS = [w for w in os.environ.get("MUSE_CORD_WAKE_WORDS", "").split(",") if w]
+# Role ids whose mention also wakes immediately (e.g. a shared @Muse role).
+WAKE_ROLE_IDS = {x.strip() for x in
+                 os.environ.get("MUSE_CORD_WAKE_ROLE_IDS", "").split(",")
+                 if x.strip()}
 MAX_REPLY_CHARS = int(os.environ.get("MUSE_CORD_MAX_REPLY_CHARS", "1000"))
 BOT_ONLY_LIMIT = int(os.environ.get("MUSE_CORD_BOT_ONLY_LIMIT", "2"))  # stop queueing after this many bot messages in a row
 # User ids the bot may actually ping with <@id> in replies. Empty = no pings.
@@ -129,6 +133,8 @@ class Monitor:
             return  # bot-only loop guard: stay out until a human speaks
         self.pending[channel_id].append(entry)
         mentioned = any(u.get("id") == self.self_id for u in msg.get("mentions", []))
+        mentioned = mentioned or bool(
+            WAKE_ROLE_IDS & set(msg.get("mention_roles", [])))
         called = any(w in entry["content"] for w in WAKE_WORDS)
         if mentioned or called:
             self.flush(channel_id, urgent=True)
