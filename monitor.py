@@ -310,7 +310,7 @@ class Monitor:
                 backoff = min(backoff * 2, 60)
 
     async def session(self, ws):
-        heartbeat_task = presence_task = None
+        heartbeat_task = presence_task = action_task = None
         async for raw in ws:
             payload = json.loads(raw)
             op, data = payload.get("op"), payload.get("d")
@@ -320,6 +320,7 @@ class Monitor:
                 interval = data["heartbeat_interval"] / 1000
                 heartbeat_task = asyncio.create_task(self.heartbeat(ws, interval))
                 presence_task = asyncio.create_task(self.presence_watcher(ws))
+                action_task = asyncio.create_task(self.action_log_watcher())
                 if self.session_id:
                     await ws.send(json.dumps({"op": 6, "d": {
                         "token": self.token, "session_id": self.session_id, "seq": self.seq}}))
@@ -347,9 +348,25 @@ class Monitor:
                 break
             elif op == 1:  # Heartbeat request
                 await ws.send(json.dumps({"op": 1, "d": self.seq}))
-        for task in (heartbeat_task, presence_task):
+        for task in (heartbeat_task, presence_task, action_task):
             if task:
                 task.cancel()
+
+    async def action_log_watcher(self):
+        path = DATA / "actions.log"
+        pos = path.stat().st_size if path.exists() else 0
+        while True:
+            await asyncio.sleep(5)
+            try:
+                if path.stat().st_size < pos:
+                    pos = 0
+                with open(path) as f:
+                    f.seek(pos)
+                    for line in f:
+                        print(f"[muse-cord] action {line.strip()}")
+                    pos = f.tell()
+            except OSError:
+                continue
 
     async def presence_watcher(self, ws):
         """Apply status text left by the discord.status tool."""

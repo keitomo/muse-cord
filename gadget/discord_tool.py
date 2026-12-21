@@ -77,6 +77,15 @@ def check_channel(channel_id):
             raise ValueError("channel not visible to the bot")
 
 
+def log_action(cmd, detail):
+    import datetime
+    os.makedirs("/app/data", exist_ok=True)
+    line = json.dumps({"ts": datetime.datetime.now().isoformat(timespec="seconds"),
+                       "cmd": cmd, **detail}, ensure_ascii=False)
+    with open("/app/data/actions.log", "a") as f:
+        f.write(line + "\n")
+
+
 def main():
     cmd = sys.argv[1]
     p = json.load(sys.stdin) if not sys.stdin.isatty() else {}
@@ -117,6 +126,7 @@ def main():
         if p.get("reply_to"):
             body["message_reference"] = {"message_id": str(p["reply_to"])}
         msg = rest("POST", f"/channels/{p['channel_id']}/messages", body)
+        log_action("post", {"channel_id": str(p["channel_id"]), "text": text})
         print(json.dumps({"posted": msg["id"] if msg else None}))
 
     elif cmd == "react":
@@ -124,6 +134,7 @@ def main():
         emoji = urllib.parse.quote(str(p["emoji"])[:32])
         rest("PUT", f"/channels/{p['channel_id']}/messages/"
                     f"{p['message_id']}/reactions/{emoji}/@me")
+        log_action("react", {"channel_id": str(p["channel_id"]), "message_id": str(p["message_id"]), "emoji": str(p["emoji"])})
         print(json.dumps({"reacted": True}))
 
     elif cmd == "thread":
@@ -131,6 +142,7 @@ def main():
         body = {"name": str(p["name"])[:100], "auto_archive_duration": 1440}
         th = rest("POST", f"/channels/{p['channel_id']}/messages/"
                           f"{p['message_id']}/threads", body)
+        log_action("thread", {"channel_id": str(p["channel_id"]), "name": str(p["name"])})
         print(json.dumps({"thread_id": th["id"]}))
 
     elif cmd == "status":
